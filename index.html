@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AuraStudy - Student Workspace & Dashboard</title>
+    <!-- CSS Stylesheet -->
+    <link rel="stylesheet" href="styles.css">
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- --- SIDEBAR NAVIGATION --- -->
+        <aside class="sidebar">
+            <div class="logo-section">
+                <div class="logo-icon">
+                    <i data-lucide="sparkles"></i>
+                </div>
+                <span class="logo-text">AuraStudy</span>
+            </div>
+            
+            <nav class="nav-links">
+                <div class="nav-item active" data-tab="dashboard">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span>Dashboard</span>
+                </div>
+                <div class="nav-item" data-tab="courses">
+                    <i data-lucide="book-open"></i>
+                    <span>Courses & Grades</span>
+                </div>
+                <div class="nav-item" data-tab="tasks">
+                    <i data-lucide="kanban-square"></i>
+                    <span>Tasks Board</span>
+                </div>
+                <div class="nav-item" data-tab="focus">
+                    <i data-lucide="timer"></i>
+                    <span>Focus Timer</span>
+                </div>
+                <div class="nav-item" data-tab="notes">
+                    <i data-lucide="file-text"></i>
+                    <span>Notes & Journal</span>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="theme-toggle-btn" id="themeToggle">
+                    <span style="font-size: 0.85rem; font-weight: 500;">Dark Mode</span>
+                    <div class="theme-switch-track">
+                        <div class="theme-switch-thumb"></div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- --- MAIN WORKSPACE AREA --- -->
+        <main class="main-content">
+            <!-- HEADER -->
+            <header>
+                <div class="welcome-section">
+                    <h1 id="welcomeGreeting">Hello, Scholar!</h1>
+                    <p id="currentLocalDateString">Friday, June 12, 2026</p>
+                </div>
+                <div class="header-actions">
+                    <div class="streak-indicator">
+                        <i data-lucide="flame" style="fill: currentColor;"></i>
+                        <span id="streakCount">5 Day Streak</span>
+                    </div>
+                    <div class="profile-card">
+                        <div class="profile-avatar">S</div>
+                        <div class="profile-info">
+                            <div class="profile-name">Student Account</div>
+                            <div class="profile-role">Computer Science Major</div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- --- TAB 1: OVERVIEW DASHBOARD --- -->
+            <section id="dashboard" class="tab-panel active">
+                <!-- Stat Badges -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon primary">
+                            <i data-lucide="award"></i>
+                        </div>
+                        <div class="stat-info">
+                            <p>Current GPA</p>
+                            <h3 id="statGPA">3.85</h3>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon success">
+                            <i data-lucide="check-circle-2"></i>
+                        </div>
+                        <div class="stat-info">
+                            <p>Tasks Done</p>
+                            <h3 id="statTasks">12/15</h3>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon warning">
+                            <i data-lucide="hourglass"></i>
+                        </div>
+                        <div class="stat-info">
+                            <p>Study Hours</p>
+                            <h3 id="statHours">24.5h</h3>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon danger">
+                            <i data-lucide="flame"></i>
+                        </div>
+                        <div class="stat-info">
+                            <p>Active Streak</p>
+                            <h3 id="statStreak">5 Days</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Graphs and Schedule -->
+                <div class="dashboard-grid">
+                    <!-- Charts Left Column -->
+                    <div class="charts-column">
+                        <div class="dashboard-panel">
+                            <div class="panel-header">
+                                <h2 class="panel-title">Weekly Focus Analytics</h2>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="focusAnalyticsChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="dashboard-panel">
+                            <div class="panel-header">
+                                <h2 class="panel-title">Grades Tracker Trend</h2>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="gradeTrendChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column Sidebar -->
+                    <div class="timeline-column">
+                        <div class="dashboard-panel" style="height: 100%;">
+                            <div class="panel-header">
+                                <h2 class="panel-title">Today's Academic Schedule</h2>
+                                <button class="btn-secondary" style="padding: 6px 12px; font-size: 0.8rem;" id="btnAddSchedule">
+                                    <i data-lucide="plus" style="width: 14px; height: 14px;"></i> Add Event
+                                </button>
+                            </div>
+                            <div class="timeline" id="scheduleTimeline">
+                                <!-- Dynamic Timeline Items Go Here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- --- TAB 2: COURSE & GRADE MANAGER --- -->
+            <section id="courses" class="tab-panel">
+                <div class="course-controls">
+                    <div>
+                        <h2>Enrolled Courses</h2>
+                        <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 4px;">Track grades, targets, and GPA contributions</p>
+                    </div>
+                    <button class="btn-primary" id="btnAddNewCourse">
+                        <i data-lucide="plus"></i> Add New Course
+                    </button>
+                </div>
+
+                <div class="course-grid" id="courseListGrid" style="margin-bottom: 40px;">
+                    <!-- Dynamic Course Cards Go Here -->
+                </div>
+
+                <!-- Interactive GPA Projections module -->
+                <div class="dashboard-panel">
+                    <div class="panel-header">
+                        <div>
+                            <h2 class="panel-title">Interactive GPA Projection Calculator</h2>
+                            <p style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 4px;">Tweak mock grades to forecast final semester GPAs</p>
+                        </div>
+                    </div>
+                    <div class="gpa-calculator">
+                        <div style="overflow-x: auto;">
+                            <table class="calculator-table">
+                                <thead>
+                                    <tr>
+                                        <th>Course</th>
+                                        <th>Credit Hours</th>
+                                        <th>Target Grade</th>
+                                        <th>Current Grade</th>
+                                        <th>Forecast Grade</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="gpaCalcTableBody">
+                                    <!-- Dynamic GPA Calculator rows populated by app.js -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="calculator-result-card">
+                            <i data-lucide="calculator" style="width: 32px; height: 32px;"></i>
+                            <div class="calculator-result-gpa" id="forecastGPADisplay">4.00</div>
+                            <div class="calculator-result-desc">Forecasted Semester GPA</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- --- TAB 3: KANBAN TASKS BOARD --- -->
+            <section id="tasks" class="tab-panel">
+                <div class="course-controls" style="margin-bottom: 24px;">
+                    <div>
+                        <h2>Assignment & Tasks Kanban</h2>
+                        <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 4px;">Organize homework, quizzes, and project milestones</p>
+                    </div>
+                    <div style="display: flex; gap: 12px;">
+                        <select class="btn-secondary" id="taskCourseFilter" style="border: 1px solid var(--border-color);">
+                            <option value="all">All Courses</option>
+                            <!-- Dynamic course option tags -->
+                        </select>
+                        <button class="btn-primary" id="btnAddNewTask">
+                            <i data-lucide="plus"></i> Create New Task
+                        </button>
+                    </div>
+                </div>
+
+                <div class="kanban-board">
+                    <!-- COLUMN 1: TO DO -->
+                    <div class="kanban-column">
+                        <div class="column-header">
+                            <span class="column-title"><i data-lucide="list-todo" style="color: var(--danger);"></i> To Do</span>
+                            <span class="column-count" id="todo-count">0</span>
+                        </div>
+                        <div class="kanban-cards" id="todo-cards" data-status="todo">
+                            <!-- Dynamic cards -->
+                        </div>
+                    </div>
+
+                    <!-- COLUMN 2: IN PROGRESS -->
+                    <div class="kanban-column">
+                        <div class="column-header">
+                            <span class="column-title"><i data-lucide="play" style="color: var(--warning);"></i> In Progress</span>
+                            <span class="column-count" id="progress-count">0</span>
+                        </div>
+                        <div class="kanban-cards" id="progress-cards" data-status="progress">
+                            <!-- Dynamic cards -->
+                        </div>
+                    </div>
+
+                    <!-- COLUMN 3: REVIEW -->
+                    <div class="kanban-column">
+                        <div class="column-header">
+                            <span class="column-title"><i data-lucide="eye" style="color: var(--info);"></i> In Review</span>
+                            <span class="column-count" id="review-count">0</span>
+                        </div>
+                        <div class="kanban-cards" id="review-cards" data-status="review">
+                            <!-- Dynamic cards -->
+                        </div>
+                    </div>
+
+                    <!-- COLUMN 4: COMPLETED -->
+                    <div class="kanban-column">
+                        <div class="column-header">
+                            <span class="column-title"><i data-lucide="check-check" style="color: var(--success);"></i> Completed</span>
+                            <span class="column-count" id="completed-count">0</span>
+                        </div>
+                        <div class="kanban-cards" id="completed-cards" data-status="completed">
+                            <!-- Dynamic cards -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- --- TAB 4: POMODORO FOCUS TIMER --- -->
+            <section id="focus" class="tab-panel">
+                <div class="timer-container">
+                    <div class="timer-visual-section">
+                        <div class="timer-modes">
+                            <div class="timer-mode-btn active" data-mode="focus">Focus</div>
+                            <div class="timer-mode-btn" data-mode="short">Short Break</div>
+                            <div class="timer-mode-btn" data-mode="long">Long Break</div>
+                        </div>
+
+                        <div class="timer-circle-wrap">
+                            <canvas class="timer-canvas" id="timerCanvas" width="320" height="320"></canvas>
+                            <div class="timer-display">
+                                <div class="timer-time" id="timerTimeText">25:00</div>
+                                <div class="timer-mode-label" id="timerModeLabel">Get to Work!</div>
+                            </div>
+                        </div>
+
+                        <div class="timer-controls">
+                            <button class="timer-btn reset" id="btnResetTimer" title="Reset Timer">
+                                <i data-lucide="rotate-ccw"></i>
+                            </button>
+                            <button class="timer-btn play-pause" id="btnPlayPauseTimer" title="Start Timer">
+                                <i data-lucide="play" id="playIcon"></i>
+                            </button>
+                            <button class="timer-btn skip" id="btnSkipTimer" title="Skip Session">
+                                <i data-lucide="skip-forward"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Ambient Noise & Sessions Panel -->
+                    <div class="soundscapes-section">
+                        <h3>Ambient Focus Soundscapes</h3>
+                        <p style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 4px;">Custom synthesized white-noises, wave, and rain loops built directly into your browser</p>
+                        
+                        <div class="sound-grid">
+                            <!-- White Noise -->
+                            <div class="sound-card" data-sound="whitenoise">
+                                <div class="sound-info">
+                                    <span class="sound-name">White Noise</span>
+                                    <button class="sound-toggle"><i data-lucide="volume-x"></i></button>
+                                </div>
+                                <input type="range" min="0" max="1" step="0.05" value="0.5" class="volume-slider">
+                            </div>
+                            
+                            <!-- Rain Simulator -->
+                            <div class="sound-card" data-sound="rain">
+                                <div class="sound-info">
+                                    <span class="sound-name">Ambient Rain</span>
+                                    <button class="sound-toggle"><i data-lucide="volume-x"></i></button>
+                                </div>
+                                <input type="range" min="0" max="1" step="0.05" value="0.5" class="volume-slider">
+                            </div>
+                            
+                            <!-- Binaural Beats -->
+                            <div class="sound-card" data-sound="binaural">
+                                <div class="sound-info">
+                                    <span class="sound-name">Binaural Focus Beats</span>
+                                    <button class="sound-toggle"><i data-lucide="volume-x"></i></button>
+                                </div>
+                                <input type="range" min="0" max="1" step="0.05" value="0.5" class="volume-slider">
+                            </div>
+                            
+                            <!-- Synth Forest -->
+                            <div class="sound-card" data-sound="forest">
+                                <div class="sound-info">
+                                    <span class="sound-name">Gentle Wind/Breeze</span>
+                                    <button class="sound-toggle"><i data-lucide="volume-x"></i></button>
+                                </div>
+                                <input type="range" min="0" max="1" step="0.05" value="0.5" class="volume-slider">
+                            </div>
+                        </div>
+
+                        <!-- Stats & Streak -->
+                        <div class="dashboard-panel" style="margin-top: 28px; margin-bottom: 0;">
+                            <h4 style="font-size: 0.95rem; margin-bottom: 12px;">Daily Focus Stats</h4>
+                            <div style="display: flex; justify-content: space-between; font-size: 0.85rem;">
+                                <div>Completed Focus Intervals:</div>
+                                <strong id="completedSessionsCounter">0 / 4</strong>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; font-size: 0.85rem; margin-top: 8px;">
+                                <div>Total Focus Time (Today):</div>
+                                <strong id="todayTotalTimerText">0 minutes</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- --- TAB 5: NOTES ORGANIZER --- -->
+            <section id="notes" class="tab-panel">
+                <div class="notes-layout">
+                    <!-- Note lists column -->
+                    <div class="notes-sidebar">
+                        <button class="btn-primary note-create-btn" id="btnCreateNewNote">
+                            <i data-lucide="plus"></i> New Note
+                        </button>
+                        <div class="notes-search-box">
+                            <input type="text" placeholder="Search notes..." id="notesSearchInput">
+                        </div>
+                        <div class="notes-list" id="notesListContainer">
+                            <!-- Dynamic Notes List goes here -->
+                        </div>
+                    </div>
+
+                    <!-- Main Text Editor Column -->
+                    <div class="notes-editor">
+                        <div class="editor-header">
+                            <input type="text" class="editor-title-input" id="noteTitleEditor" placeholder="Untitled Note">
+                            <div class="editor-controls">
+                                <button class="btn-secondary" style="padding: 6px 12px; font-size: 0.8rem;" id="btnLoadTemplate">
+                                    <i data-lucide="layout-template" style="width: 14px; height: 14px;"></i> Templates
+                                </button>
+                                <button class="btn-secondary" style="padding: 6px 12px; font-size: 0.8rem; background-color: var(--danger-light); color: var(--danger);" id="btnDeleteNote">
+                                    <i data-lucide="trash-2" style="width: 14px; height: 14px;"></i> Delete
+                                </button>
+                            </div>
+                        </div>
+                        <textarea class="editor-textarea" id="noteBodyEditor" placeholder="Start typing your study notes here..."></textarea>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- --- MODALS PORTAL --- -->
+    
+    <!-- 1. COURSE CREATION MODAL -->
+    <div class="modal-overlay" id="modalAddCourse">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 class="modal-title">Enroll New Course</h3>
+                <span class="modal-close-btn" data-close-modal="modalAddCourse"><i data-lucide="x"></i></span>
+            </div>
+            <form class="modal-form" id="formAddCourse">
+                <div class="form-group">
+                    <label class="form-label" for="courseCode">Course Code</label>
+                    <input type="text" class="form-input" id="courseCode" placeholder="e.g. CS-301" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="courseName">Course Name</label>
+                    <input type="text" class="form-input" id="courseName" placeholder="e.g. Algorithms & Complexity" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="courseInstructor">Instructor</label>
+                    <input type="text" class="form-input" id="courseInstructor" placeholder="e.g. Dr. Alan Turing" required>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+                    <div class="form-group">
+                        <label class="form-label" for="courseGrade">Current Grade (%)</label>
+                        <input type="number" class="form-input" id="courseGrade" min="0" max="100" placeholder="e.g. 85" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="courseTarget">Target Grade (%)</label>
+                        <input type="number" class="form-input" id="courseTarget" min="0" max="100" placeholder="e.g. 90" required>
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 14px;">
+                    <div class="form-group">
+                        <label class="form-label" for="courseCredits">Credit Hours</label>
+                        <input type="number" class="form-input" id="courseCredits" min="1" max="6" value="3" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="courseColor">Theme Color</label>
+                        <select class="form-input" id="courseColor">
+                            <option value="indigo">Deep Indigo</option>
+                            <option value="teal">Mint Teal</option>
+                            <option value="coral">Coral Pink</option>
+                            <option value="amber">Warm Amber</option>
+                            <option value="emerald">Emerald Green</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" data-close-modal="modalAddCourse">Cancel</button>
+                    <button type="submit" class="btn-primary">Enroll Course</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 2. TASK CREATION MODAL -->
+    <div class="modal-overlay" id="modalAddTask">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 class="modal-title">Create Workspace Task</h3>
+                <span class="modal-close-btn" data-close-modal="modalAddTask"><i data-lucide="x"></i></span>
+            </div>
+            <form class="modal-form" id="formAddTask">
+                <div class="form-group">
+                    <label class="form-label" for="taskTitle">Task Name</label>
+                    <input type="text" class="form-input" id="taskTitle" placeholder="e.g. Submit problem set 2" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="taskDesc">Description</label>
+                    <textarea class="form-input" id="taskDesc" rows="3" placeholder="Brief outline of assignment, resources, etc." style="resize: none;"></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="taskCourse">Linked Course</label>
+                    <select class="form-input" id="taskCourse" required>
+                        <!-- Dynamic Course Options -->
+                    </select>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+                    <div class="form-group">
+                        <label class="form-label" for="taskPriority">Priority</label>
+                        <select class="form-input" id="taskPriority">
+                            <option value="low">Low Priority</option>
+                            <option value="medium" selected>Medium Priority</option>
+                            <option value="high">High Priority</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="taskDueDate">Due Date</label>
+                        <input type="date" class="form-input" id="taskDueDate" required>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" data-close-modal="modalAddTask">Cancel</button>
+                    <button type="submit" class="btn-primary">Create Task</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 3. ADD SCHEDULE EVENT MODAL -->
+    <div class="modal-overlay" id="modalAddEvent">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 class="modal-title">Add Schedule Event</h3>
+                <span class="modal-close-btn" data-close-modal="modalAddEvent"><i data-lucide="x"></i></span>
+            </div>
+            <form class="modal-form" id="formAddEvent">
+                <div class="form-group">
+                    <label class="form-label" for="eventTitle">Event Title</label>
+                    <input type="text" class="form-input" id="eventTitle" placeholder="e.g. CS-301 Lab Session" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="eventDesc">Location/Details</label>
+                    <input type="text" class="form-input" id="eventDesc" placeholder="e.g. Zoom Room B / Library Room 4" required>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+                    <div class="form-group">
+                        <label class="form-label" for="eventTime">Start Time</label>
+                        <input type="time" class="form-input" id="eventTime" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="eventType">Event Type</label>
+                        <select class="form-input" id="eventType">
+                            <option value="primary">Lecture / Class</option>
+                            <option value="success">Study Session</option>
+                            <option value="warning">Exam / Quiz</option>
+                            <option value="danger">Milestone Due</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" data-close-modal="modalAddEvent">Cancel</button>
+                    <button type="submit" class="btn-primary">Add Event</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 4. NOTE TEMPLATE MODAL -->
+    <div class="modal-overlay" id="modalNoteTemplate">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 class="modal-title">Select Notes Template</h3>
+                <span class="modal-close-btn" data-close-modal="modalNoteTemplate"><i data-lucide="x"></i></span>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 12px;">
+                <button class="btn-secondary" style="justify-content: flex-start; padding: 16px;" data-template="lecture">
+                    <i data-lucide="book-open"></i>
+                    <div style="text-align: left; margin-left: 14px;">
+                        <strong>Lecture Notes Template</strong>
+                        <div style="font-size: 0.75rem; color: var(--text-secondary);">Structure notes for class materials, key theorems, and action items.</div>
+                    </div>
+                </button>
+                <button class="btn-secondary" style="justify-content: flex-start; padding: 16px;" data-template="study">
+                    <i data-lucide="milestone"></i>
+                    <div style="text-align: left; margin-left: 14px;">
+                        <strong>Study Guide Template</strong>
+                        <div style="font-size: 0.75rem; color: var(--text-secondary);">Organize topics, vocabulary definitions, and summary questions.</div>
+                    </div>
+                </button>
+                <button class="btn-secondary" style="justify-content: flex-start; padding: 16px;" data-template="project">
+                    <i data-lucide="folder-git-2"></i>
+                    <div style="text-align: left; margin-left: 14px;">
+                        <strong>Project Planner Template</strong>
+                        <div style="font-size: 0.75rem; color: var(--text-secondary);">Define milestone phases, research notes, and references list.</div>
+                    </div>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Core App Logic Scripts -->
+    <script src="timer.js"></script>
+    <script src="kanban.js"></script>
+    <script src="charts.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
